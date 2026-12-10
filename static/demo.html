@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- static/demo.html - a plain test page. Open http://localhost:8000/demo to see the widget. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Altruvis Chatbot Demo</title>
+  <style>
+    body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: #f4f6fa; color: #1f2430; }
+    header { background: #fff; padding: 18px 32px; border-bottom: 1px solid #e3e6ee; font-weight: 700; }
+    main { max-width: 760px; margin: 60px auto; padding: 0 24px; }
+    h1 { font-size: 34px; margin-bottom: 8px; }
+    p { color: #5a6072; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <header id="name">Your Business</header>
+  <main>
+    <h1>Welcome to our website</h1>
+    <p>This is a plain test page. The chat bubble at the bottom-right is the widget.</p>
+  </main>
+  <script>
+    // Show the business name from config.json in the header (just for looks).
+    fetch("/api/config").then(r => r.json()).then(c => { document.getElementById("name").textContent = c.business_name; });
+  </script>
+  <!-- This ONE line is all a website needs to get the chatbot -->
+  <script src="/widget.js"></script>
+</body>
+</html>

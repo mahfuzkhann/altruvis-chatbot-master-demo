@@ -1,0 +1,59 @@
+"""
+app/config.py - the ONE place that knows where files live and what the settings are.
+
+Why a separate file? Every other file (main, rag, llm, leads) needs paths and settings.
+If they all defined their own, one typo would break the app. One file = one source of truth.
+"""
+import json
+import os
+import re
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+# __file__ is this file (app/config.py). .parent is "app/", .parent.parent is the project root.
+# Using Path instead of plain strings makes the code work on Windows, Mac and Linux.
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Read the .env file (if it exists) and put its values into the environment.
+load_dotenv(BASE_DIR / ".env")
+
+CONFIG_PATH = BASE_DIR / "config.json"
+CLIENT_DATA_DIR = BASE_DIR / "client_data"
+DATA_DIR = BASE_DIR / "data"
+KNOWLEDGE_PATH = DATA_DIR / "knowledge.json"   # created by setup_client.py
+LEADS_PATH = DATA_DIR / "leads.csv"            # created when the first lead is captured
+STATIC_DIR = BASE_DIR / "static"
+
+# Secrets come from the environment, never from code or config.json.
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite").strip()
+LEAD_WEBHOOK_URL = os.getenv("LEAD_WEBHOOK_URL", "").strip()
+
+# Fallback values: if a key is missing in config.json the app still works.
+DEFAULTS = {
+    "business_name": "Our Business",
+    "business_type": "local business",
+    "bot_name": "Assistant",
+    "brand_color": "#2563eb",
+    "welcome_message": "Hi! How can I help you today?",
+    "tone": "friendly and professional",
+    "privacy_note": "AI assistant. Please don't share sensitive information here.",
+    "website_urls": [],
+    "max_pages": 5,
+    "top_k": 4,
+}
+
+
+def load_config() -> dict:
+    """Read config.json fresh each time, so edits show up without restarting the server."""
+    cfg = dict(DEFAULTS)
+    if CONFIG_PATH.exists():
+        with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+            cfg.update(json.load(f))
+
+    # Safety: brand_color ends up inside CSS in the browser. Only allow a real hex colour
+    # so a typo (or malicious value) can never inject strange CSS.
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}", str(cfg["brand_color"])):
+        cfg["brand_color"] = DEFAULTS["brand_color"]
+    return cfg

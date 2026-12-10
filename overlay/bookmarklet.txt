@@ -1,0 +1,29 @@
+==========================================================
+OVERLAY MODE - show the chatbot on top of a prospect's REAL website
+==========================================================
+(The server must be running:  uvicorn app.main:app --port 8000)
+
+METHOD A - Bookmarklet (best for Loom)
+1. In Chrome, show the bookmarks bar (Ctrl+Shift+B).
+2. Right-click the bar -> "Add page..." 
+   Name:  Altruvis Chat
+   URL:   paste the ONE line below (starts with javascript:)
+3. Open the prospect's website, click the "Altruvis Chat" bookmark -> the bubble appears.
+   (Chrome may drop the "javascript:" prefix when pasting into the URL box; if so, type "javascript:" again by hand.)
+
+javascript:(function(){var s=document.createElement('script');s.src='http://localhost:8000/widget.js?autoopen=1&t='+Date.now();document.body.appendChild(s);})();
+
+
+METHOD B - DevTools Console (use if the bookmarklet does nothing)
+1. On the prospect's site press F12 -> "Console" tab.
+2. Paste this and press Enter (Chrome may ask you to type "allow pasting" first):
+
+var s=document.createElement('script');s.src='http://localhost:8000/widget.js?autoopen=1&t='+Date.now();document.body.appendChild(s);
+
+
+IF NEITHER WORKS
+Some sites have a strict security rule (CSP) that blocks outside scripts. Then: take a full-screen
+screenshot of their site and use it as the background of static/demo.html instead.
+(Ask me and I will add a "screenshot background" option.)
+
+To remove the widget: just refresh the page.

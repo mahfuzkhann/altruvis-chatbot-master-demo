@@ -1,0 +1,27 @@
+Bright Smile Dental is a FICTIONAL demo clinic used for Altruvis chatbot demonstrations.
+
+About us
+Bright Smile Dental is a family-friendly dental clinic. Our team of three dentists and two hygienists focuses on gentle, pain-free care for children and adults.
+
+Opening hours
+Monday to Friday: 9:00 AM to 6:00 PM.
+Saturday: 10:00 AM to 2:00 PM.
+Sunday: closed.
+Emergency patients are seen the same day when possible.
+
+Services
+General check-up and cleaning, fillings, root canal treatment, teeth whitening, clear aligners (orthodontics), dental implants, and children's dentistry.
+
+Example prices (demo data)
+Check-up and cleaning: from $90.
+Teeth whitening: from $250.
+Clear aligners consultation: free. Treatment prices are given after the consultation.
+
+Booking and cancellation
+New patients can request an appointment through the website or by phone. Please give 24 hours notice to cancel or reschedule.
+
+Insurance and payment
+We accept most major dental insurance plans. Interest-free payment plans are available for larger treatments.
+
+Location
+123 Demo Street, Example City. Free parking behind the building. Wheelchair accessible.

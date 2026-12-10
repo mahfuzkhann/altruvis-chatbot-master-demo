@@ -1,0 +1,12 @@
+{
+  "business_name": "Bright Smile Dental (Demo)",
+  "business_type": "dental clinic",
+  "bot_name": "Brighty",
+  "brand_color": "#0ea5a4",
+  "welcome_message": "Hi! I'm Brighty, the virtual assistant for Bright Smile Dental. Ask me about our services, hours or prices!",
+  "tone": "warm, calm, professional and reassuring",
+  "privacy_note": "AI assistant. Please don't share card numbers or medical records here.",
+  "website_urls": [],
+  "max_pages": 5,
+  "top_k": 4
+}

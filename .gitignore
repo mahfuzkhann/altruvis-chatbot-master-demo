@@ -1,0 +1,11 @@
+# Secrets - NEVER commit these
+.env
+
+# Generated per-client files (may contain lead data)
+data/knowledge.json
+data/leads.csv
+
+# Python junk
+__pycache__/
+*.pyc
+.venv/
