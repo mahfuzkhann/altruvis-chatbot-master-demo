@@ -15,8 +15,10 @@ import argparse
 import json
 import re
 import sys
+import time
 from datetime import datetime, timezone
-from urllib.parse import urldefrag, urljoin, urlparse
+from urllib.parse import parse_qsl, urlencode, urljoin, urlparse, urlunparse
+from urllib.robotparser import RobotFileParser
 
 import requests
 from bs4 import BeautifulSoup
@@ -27,6 +29,36 @@ from app.config import CLIENT_DATA_DIR, DATA_DIR, KNOWLEDGE_PATH, LEADS_PATH, lo
 CHUNK_SIZE = 800        # characters per chunk: big enough for context, small enough to stay precise
 SKIP_EXTENSIONS = (".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp", ".pdf", ".zip", ".mp4", ".css", ".js")
 HEADERS = {"User-Agent": "AltruvisDemoBot/1.0 (+demo ingestion)"}
+# Link-tracking parameters carry no page content; strip them so the same page is not read twice.
+TRACKING_PARAMS = {"_gl", "gclid", "gbraid", "wbraid", "fbclid", "gad_source", "gad_campaignid", "msclkid"}
+
+
+def clean_url(url: str) -> str:
+    """Remove #fragment and tracking parameters (utm_*, gclid, _gl ...) from a URL."""
+    p = urlparse(url)
+    query = [(k, v) for k, v in parse_qsl(p.query)
+             if not (k.lower().startswith("utm_") or k.lower() in TRACKING_PARAMS)]
+    # An empty path and "/" are the same page; unify them so the homepage is not read twice.
+    return urlunparse(p._replace(path=p.path or "/", query=urlencode(query), fragment=""))
+
+
+def load_robots(start_url: str) -> RobotFileParser:
+    """Read the site's robots.txt. We follow it: pages it disallows are skipped, and its Crawl-delay is obeyed."""
+    p = urlparse(start_url)
+    rp = RobotFileParser()
+    try:
+        resp = requests.get(f"{p.scheme}://{p.netloc}/robots.txt", headers=HEADERS, timeout=10)
+        if resp.status_code == 200:
+            rp.parse(resp.text.splitlines())
+        elif resp.status_code in (401, 403):
+            rp.disallow_all = True               # the site refuses robots: do not crawl at all
+            print("  ! robots.txt access denied: not crawling this site")
+        else:
+            rp.parse([])                         # no robots.txt = no restrictions stated
+    except requests.RequestException as exc:
+        print(f"  ! could not read robots.txt ({exc}); continuing carefully")
+        rp.parse([])
+    return rp
 
 
 # ---------- 1. Reading sources ----------
@@ -48,24 +80,37 @@ def fetch_page(url: str):
     return text, soup
 
 
-def crawl_site(start_url: str, max_pages: int) -> list[tuple[str, str]]:
-    """Visit the start page, then pages linked from it on the SAME domain (breadth-first)."""
+def crawl_site(start_url: str, max_pages: int, delay: float, exclude: list[str]) -> list[tuple[str, str]]:
+    """Visit the start page, then pages linked from it on the SAME domain (breadth-first),
+    politely: obey robots.txt, wait between requests, skip excluded pages."""
+    start_url = clean_url(start_url)
     domain = urlparse(start_url).netloc
+    robots = load_robots(start_url)
+    wait = max(delay, float(robots.crawl_delay("*") or 0))      # the site's own Crawl-delay wins if larger
+    print(f"  waiting {wait:g}s between pages (politeness)")
+
     queue, seen, results = [start_url], set(), []
     while queue and len(results) < max_pages:
         url = queue.pop(0)
         if url in seen:
             continue
         seen.add(url)
+        if not robots.can_fetch("*", url):
+            print(f"  skipped (robots.txt): {url}")
+            continue
+        if results:
+            time.sleep(wait)                                     # pause before every request after the first
         print(f"  reading {url}")
         text, soup = fetch_page(url)
         if text is None:
             continue
         results.append((url, text))
         for a in soup.find_all("a", href=True):
-            link = urldefrag(urljoin(url, a["href"]))[0]       # absolute URL, no #fragment
+            link = clean_url(urljoin(url, a["href"]))
             p = urlparse(link)
-            if p.scheme in ("http", "https") and p.netloc == domain and not p.path.lower().endswith(SKIP_EXTENSIONS):
+            if (p.scheme in ("http", "https") and p.netloc == domain
+                    and not p.path.lower().endswith(SKIP_EXTENSIONS)
+                    and not any(w.lower() in link.lower() for w in exclude)):
                 queue.append(link)
     return results
 
@@ -132,7 +177,8 @@ def main() -> int:
     sources: list[tuple[str, str]] = []
     for url in cfg["website_urls"]:
         print(f"Crawling {url}")
-        sources += crawl_site(url, int(cfg["max_pages"]))
+        sources += crawl_site(url, int(cfg["max_pages"]), float(cfg["crawl_delay_seconds"]),
+                               cfg["exclude_url_keywords"])
     print("Reading client_data/ folder")
     sources += read_local_files()
 

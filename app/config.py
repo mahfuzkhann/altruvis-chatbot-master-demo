@@ -18,7 +18,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Read the .env file (if it exists) and put its values into the environment.
 load_dotenv(BASE_DIR / ".env")
 
-CONFIG_PATH = BASE_DIR / "config.json"
+CONFIG_PATH = BASE_DIR / "config.json"                  # YOUR current client (git-ignored, never published)
+CONFIG_EXAMPLE_PATH = BASE_DIR / "config.example.json"  # safe generic sample that IS committed to GitHub
 CLIENT_DATA_DIR = BASE_DIR / "client_data"
 DATA_DIR = BASE_DIR / "data"
 KNOWLEDGE_PATH = DATA_DIR / "knowledge.json"   # created by setup_client.py
@@ -42,14 +43,21 @@ DEFAULTS = {
     "website_urls": [],
     "max_pages": 5,
     "top_k": 4,
+    # Politeness / safety for website ingestion (setup_client.py)
+    "crawl_delay_seconds": 2,        # minimum pause between page requests; robots.txt may ask for more
+    "exclude_url_keywords": [],      # skip pages whose URL contains any of these words (e.g. "testimonial")
+    # Extra rules for the AI that are specific to this client / niche (appended to the system prompt)
+    "extra_rules": [],
 }
 
 
 def load_config() -> dict:
     """Read config.json fresh each time, so edits show up without restarting the server."""
     cfg = dict(DEFAULTS)
-    if CONFIG_PATH.exists():
-        with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+    # Use config.json if it exists; otherwise fall back to the example so a fresh clone still runs.
+    path = CONFIG_PATH if CONFIG_PATH.exists() else CONFIG_EXAMPLE_PATH
+    if path.exists():
+        with open(path, "r", encoding="utf-8") as f:
             cfg.update(json.load(f))
 
     # Safety: brand_color ends up inside CSS in the browser. Only allow a real hex colour

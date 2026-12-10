@@ -30,9 +30,12 @@ Browser widget -> POST /api/chat -> rag.py finds relevant chunks
 app/            backend (FastAPI): config, rag, prompts, llm, leads, main
 static/         widget.js (the chat bubble) and demo.html (test page)
 overlay/        bookmarklet.txt (show the widget on any site)
-client_data/    put a client's .txt / .md / .pdf files here
-config.json     business name, colour, welcome message, website URLs
+client_data/    put a client's .txt / .md / .pdf files here (git-ignored)
+samples/        fictional sample business to try the demo
+config.example.json  generic sample settings (committed)
+config.json     YOUR current client's settings (git-ignored, created by you)
 setup_client.py ingests the client's content
+search_debug.py shows which text chunks the bot received for a question
 ```
 
 ## Quick start
@@ -47,6 +50,9 @@ pip install -r requirements.txt
 # Windows: copy .env.example .env      macOS/Linux: cp .env.example .env
 # Then edit .env and add your own GEMINI_API_KEY (never commit .env)
 
+# Windows: copy config.example.json config.json   macOS/Linux: cp config.example.json config.json
+# Try the fictional sample business (Windows: copy samples\sample_business.txt client_data\ ; macOS/Linux: cp samples/sample_business.txt client_data/)
+
 python setup_client.py --reset-leads
 uvicorn app.main:app --reload --reload-dir app --port 8000
 ```
@@ -56,11 +62,13 @@ Open <http://127.0.0.1:8000/demo> and click the chat bubble.
 
 ## Customising for a new business (about 10 minutes)
 
-1. Edit `config.json`: `business_name`, `business_type`, `bot_name`, `brand_color`, `welcome_message`.
+1. Copy `config.example.json` to `config.json` and edit it: `business_name`, `business_type`, `bot_name`, `brand_color`, `welcome_message`.
 2. Add the business's public pages to `website_urls`, and/or put their `.txt` / `.md` / `.pdf` files in `client_data/` (remove old files first).
-3. Run `python setup_client.py --reset-leads`.
+3. Run `python setup_client.py --reset-leads`. Make sure `client_data/` contains only this client's files.
 
-Only ingest content you are allowed to use. The bundled `client_data/sample_business.txt` is a **fictional** clinic.
+`setup_client.py` follows each site's `robots.txt` (including Crawl-delay) and skips pages you list in `exclude_url_keywords`. Only ingest content you are allowed to use. `samples/sample_business.txt` is a **fictional** clinic. `config.json` and `client_data/` are git-ignored so a real prospect's details are never published.
+
+If an answer looks weak, run `python search_debug.py "your question"` to see which chunks the bot received.
 
 ## Overlay demo
 

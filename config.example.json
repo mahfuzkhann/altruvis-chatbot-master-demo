@@ -8,5 +8,8 @@
   "privacy_note": "AI assistant. Please don't share card numbers or medical records here.",
   "website_urls": [],
   "max_pages": 5,
-  "top_k": 4
+  "top_k": 4,
+  "crawl_delay_seconds": 2,
+  "exclude_url_keywords": [],
+  "extra_rules": []
 }
