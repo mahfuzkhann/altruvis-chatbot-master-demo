@@ -80,7 +80,7 @@ def _daily_cap_reached() -> bool:
 
 
 # ---------- Routes ----------
-@app.get("/", include_in_schema=False)
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)   # HEAD: hosting health checks and uptime monitors use it
 def home():
     """Serve the public demo website (site/index.html) if it exists, otherwise the plain test page."""
     index = SITE_DIR / "index.html"
@@ -89,7 +89,7 @@ def home():
     return RedirectResponse(url="/demo")
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health():
     """Quick check that the server is alive and which mode it runs in."""
     return {"status": "ok", "mode": "gemini" if GEMINI_API_KEY else "mock", "model": GEMINI_MODEL}
