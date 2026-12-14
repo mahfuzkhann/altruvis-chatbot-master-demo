@@ -2,8 +2,8 @@
 .env
 
 # Per-client files: they identify a real prospect/client, so they stay on your computer only
-config.json
-client_data/
+/config.json
+/client_data/
 
 # Generated per-client files (may contain lead data)
 data/knowledge.json

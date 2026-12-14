@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!-- site/index.html - Altruvis Agency DEMO website. One file, no external requests. The chat comes from /widget.js. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Altruvis Agency Demo | An assistant that knows your business</title>
+  <meta name="description" content="A live demo of the website assistants Altruvis Agency builds for small businesses. Ask it anything." />
+  <style>
+    :root { --ink:#1d1d1f; --mute:#6e6e73; --bg:#fff; --alt:#f5f5f7; --line:#d2d2d7; --acc:#0f766e; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); line-height:1.5; -webkit-font-smoothing:antialiased; }
+    .w { max-width:980px; margin:0 auto; padding:0 24px; }
+    nav { position:sticky; top:0; z-index:5; background:rgba(255,255,255,.8); backdrop-filter:saturate(180%) blur(20px); -webkit-backdrop-filter:saturate(180%) blur(20px); border-bottom:1px solid rgba(0,0,0,.08); }
+    nav .w { display:flex; justify-content:space-between; align-items:center; height:52px; font-size:14px; }
+    nav b { font-weight:600; letter-spacing:-.01em; } nav a { color:var(--mute); text-decoration:none; margin-left:26px; } nav a:hover { color:var(--ink); }
+    .hero { text-align:center; padding:112px 0 96px; }
+    .tag { display:inline-block; font-size:13px; font-weight:600; color:var(--acc); background:#e6f4f2; border-radius:999px; padding:5px 14px; margin-bottom:26px; }
+    h1 { font-size:clamp(38px,7vw,72px); line-height:1.05; letter-spacing:-.035em; font-weight:700; margin:0 auto 22px; max-width:820px; }
+    .sub { font-size:clamp(18px,2.4vw,23px); color:var(--mute); max-width:640px; margin:0 auto 38px; letter-spacing:-.01em; }
+    .btn { display:inline-block; background:var(--acc); color:#fff; border:0; border-radius:999px; padding:14px 30px; font:inherit; font-size:17px; cursor:pointer; text-decoration:none; transition:transform .15s,background .15s; }
+    .btn:hover { background:#0a5a54; transform:scale(1.03); } .lnk { color:var(--acc); text-decoration:none; margin-left:26px; font-size:17px; } .lnk:hover { text-decoration:underline; }
+    section { padding:92px 0; } section.alt { background:var(--alt); }
+    h2 { font-size:clamp(30px,4.6vw,48px); letter-spacing:-.03em; line-height:1.08; margin:0 0 14px; text-align:center; }
+    .lead { text-align:center; color:var(--mute); font-size:20px; max-width:600px; margin:0 auto 54px; }
+    .cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:44px; }
+    .col h3 { font-size:21px; letter-spacing:-.02em; margin:14px 0 8px; } .col p { color:var(--mute); margin:0; font-size:17px; }
+    .ico { width:44px; height:44px; border-radius:12px; background:#e6f4f2; display:flex; align-items:center; justify-content:center; }
+    .ico svg { width:24px; height:24px; stroke:var(--acc); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .num { font-size:15px; font-weight:600; color:var(--acc); }
+    .chips { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; }
+    .chip { font:inherit; font-size:16px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:12px 22px; cursor:pointer; color:var(--ink); transition:all .15s; }
+    .chip:hover { border-color:var(--acc); color:var(--acc); transform:translateY(-1px); }
+    .small { text-align:center; color:var(--mute); font-size:14px; margin-top:22px; }
+    .limits { max-width:640px; margin:0 auto; padding:0; list-style:none; } .limits li { padding:16px 0; border-top:1px solid var(--line); color:var(--mute); font-size:17px; } .limits li:last-child { border-bottom:1px solid var(--line); }
+    details { max-width:680px; margin:0 auto; border-top:1px solid var(--line); padding:20px 0; } details:last-of-type { border-bottom:1px solid var(--line); }
+    summary { cursor:pointer; font-size:19px; font-weight:600; letter-spacing:-.01em; list-style:none; display:flex; justify-content:space-between; } summary::after { content:"+"; color:var(--mute); font-weight:400; } details[open] summary::after { content:"\2212"; }
+    details p { color:var(--mute); margin:12px 0 0; font-size:17px; } a { color:var(--acc); }
+    footer { background:var(--alt); padding:36px 0; font-size:13px; color:var(--mute); text-align:center; } footer p { margin:6px auto; max-width:680px; }
+    .rv { opacity:0; transform:translateY(18px); transition:opacity .7s ease,transform .7s ease; } .rv.in { opacity:1; transform:none; }
+    @media (prefers-reduced-motion:reduce) { .rv { opacity:1; transform:none; transition:none; } html { scroll-behavior:auto; } }
+  </style>
+</head>
+<body>
+  <nav><div class="w"><b>Altruvis Agency</b><div><a href="#what">What it does</a><a href="#how">How it works</a><a href="#faq">FAQ</a></div></div></nav>
+
+  <header class="hero"><div class="w">
+    <span class="tag">Live demo</span>
+    <h1>An assistant that knows your business.</h1>
+    <p class="sub">It answers your customers' questions from your own information, any time of day. Try this one. Ask it anything about what we build.</p>
+    <button class="btn" onclick="window.altruvisChat && window.altruvisChat.open()">Try the demo</button><a class="lnk" href="#how">How it works &rsaquo;</a>
+  </div></header>
+
+  <section id="what" class="alt"><div class="w">
+    <h2 class="rv">Simple. Clear. Yours.</h2><p class="lead rv">Custom-built for your website, not a one-size-fits-all template.</p>
+    <div class="cols">
+      <div class="col rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></div><h3>Answers from your information</h3><p>Hours, services, common questions. It replies from your own pages and documents, and says so when it doesn't know.</p></div>
+      <div class="col rv"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>There when you're not</h3><p>Visitors get helpful answers at any hour, so fewer questions wait until morning.</p></div>
+      <div class="col rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg></div><h3>Honest by design</h3><p>No made-up prices or promises. Lead capture is optional: a business can turn it on. This demo doesn't ask for your details.</p></div>
+    </div>
+  </div></section>
+
+  <section id="try"><div class="w">
+    <h2 class="rv">Ask it anything.</h2><p class="lead rv">This assistant only knows about Altruvis Agency. Pick a question, or type your own.</p>
+    <div class="chips rv">
+      <button class="chip" data-q="What do you build?">What do you build?</button>
+      <button class="chip" data-q="How does a project work?">How does a project work?</button>
+      <button class="chip" data-q="Would this work for a dental clinic?">Would it work for a dental clinic?</button>
+      <button class="chip" data-q="What can't it do yet?">What can't it do yet?</button>
+      <button class="chip" data-q="How much does it cost?">How much does it cost?</button>
+    </div>
+    <p class="small">If the demo has been idle, the first reply can take up to a minute.</p>
+  </div></section>
+
+  <section id="how" class="alt"><div class="w">
+    <h2 class="rv">From first chat to live.</h2><p class="lead rv">Nothing goes live without your approval.</p>
+    <div class="cols">
+      <div class="col rv"><span class="num">01</span><h3>We learn your business</h3><p>A short conversation. We agree scope, timeline and price in writing before any build work starts.</p></div>
+      <div class="col rv"><span class="num">02</span><h3>We build and test</h3><p>We build from your information and test it, including the questions it should not answer.</p></div>
+      <div class="col rv"><span class="num">03</span><h3>You review, then launch</h3><p>You check it first. After launch we support and improve it as agreed.</p></div>
+    </div>
+  </div></section>
+
+  <section><div class="w">
+    <h2 class="rv">What this demo doesn't do.</h2><p class="lead rv">We'd rather you know now.</p>
+    <ul class="limits rv"><li>It doesn't book appointments or connect to calendars or CRMs.</li><li>It doesn't show live listings or inventory, or give legal, medical or financial advice.</li><li>It works in English and can make mistakes.</li></ul>
+  </div></section>
+
+  <section id="faq" class="alt"><div class="w">
+    <h2 class="rv">Questions.</h2><p class="lead rv">&nbsp;</p>
+    <details><summary>What is this website?</summary><p>A demo made by Altruvis Agency to show how a website assistant works. It is not the official Altruvis website.</p></details>
+    <details><summary>Who is Altruvis Agency?</summary><p>The services business of Altruvis, a technology company. We build custom AI assistants for small business websites.</p></details>
+    <details><summary>How much does it cost?</summary><p>Pricing isn't published. Each project is quoted after we understand your needs.</p></details>
+    <details><summary>What happens to what I type?</summary><p>Your messages are sent to an AI service (Google Gemini) to write the replies. This demo doesn't ask for or save your contact details. Please don't share sensitive information.</p></details>
+    <details><summary>How do I get in touch?</summary><p>Email <a href="mailto:admin.altruvis@gmail.com">admin.altruvis@gmail.com</a>.</p></details>
+  </div></section>
+
+  <footer><div class="w"><p>A demo by Altruvis Agency, a business unit of Altruvis. Not the official Altruvis website.</p><p>The assistant is an experimental AI and can make mistakes. Contact: <a href="mailto:admin.altruvis@gmail.com">admin.altruvis@gmail.com</a></p></div></footer>
+
+  <script>
+    document.querySelectorAll(".chip").forEach(function (b) { b.addEventListener("click", function () { if (window.altruvisChat) window.altruvisChat.ask(b.dataset.q); }); });
+    var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: .15 }) : null;
+    document.querySelectorAll(".rv").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
+  </script>
+  <script src="/widget.js"></script>
+</body>
+</html>
